@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Muslim Construction Winder Logo">
+  <defs>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142D52"/>
+      <stop offset="100%" stop-color="#0A1930"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8CE4F"/>
+      <stop offset="55%" stop-color="#F5B82E"/>
+      <stop offset="100%" stop-color="#D48E0D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- White outer crisp badge background -->
+  <rect x="8" y="8" width="496" height="496" rx="56" fill="#FFFFFF" stroke="#0F2544" stroke-width="10"/>
+
+  <!-- Top Navy Shield / Emblem Area -->
+  <path d="M52 56 H460 Q476 56 476 72 V296 Q476 312 460 312 H52 Q36 312 36 296 V72 Q36 56 52 56 Z" fill="url(#navyGrad)"/>
+
+  <!-- Golden Sun / Horizon Arc -->
+  <path d="M90 218 A170 170 0 0 1 422 218" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Heavy Dumper Truck Silhouette (Gold & White) -->
+  <g transform="translate(88, 92)">
+    <!-- Raised Hydraulic Dumper Bed -->
+    <polygon points="18,96 200,96 218,32 52,18 32,32" fill="url(#goldGrad)"/>
+    <!-- Bed Structural Ribs -->
+    <line x1="86" y1="26" x2="72" y2="96" stroke="#0F2544" stroke-width="6"/>
+    <line x1="138" y1="30" x2="128" y2="96" stroke="#0F2544" stroke-width="6"/>
+    <line x1="186" y1="34" x2="178" y2="96" stroke="#0F2544" stroke-width="6"/>
+    <!-- Cab Shield -->
+    <polygon points="196,26 238,26 234,38 192,38" fill="#F8CE4F"/>
+    <!-- Hydraulic Piston -->
+    <line x1="112" y1="106" x2="152" y2="86" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Truck Cab -->
+    <path d="M214,48 H282 L310,78 V116 H214 Z" fill="#FFFFFF"/>
+    <!-- Cab Window -->
+    <polygon points="228,58 274,58 296,80 228,80" fill="#0F2544"/>
+    <!-- Cab Grille / Headlight -->
+    <rect x="292" y="92" width="14" height="12" rx="2" fill="#F5B82E"/>
+
+    <!-- Heavy Chassis Frame -->
+    <rect x="14" y="102" width="302" height="18" rx="4" fill="#D4DFEE"/>
+
+    <!-- Heavy Wheels (3 Axles) -->
+    <g>
+      <circle cx="62" cy="126" r="24" fill="#0A1930" stroke="#FFFFFF" stroke-width="5"/>
+      <circle cx="62" cy="126" r="9" fill="#F5B82E"/>
+
+      <circle cx="122" cy="126" r="24" fill="#0A1930" stroke="#FFFFFF" stroke-width="5"/>
+      <circle cx="122" cy="126" r="9" fill="#F5B82E"/>
+
+      <circle cx="268" cy="126" r="24" fill="#0A1930" stroke="#FFFFFF" stroke-width="5"/>
+      <circle cx="268" cy="126" r="9" fill="#F5B82E"/>
+    </g>
+  </g>
+
+  <!-- Modern Highway / Road Curve Symbol -->
+  <path d="M36 276 Q256 236 476 276 L476 312 L36 312 Z" fill="#1D3E6E"/>
+  <path d="M36 286 Q256 248 476 286" fill="none" stroke="#F5B82E" stroke-width="5"/>
+  <!-- Road Center Dashed Markings -->
+  <path d="M72 296 Q256 264 440 296" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="22 18" stroke-linecap="round"/>
+
+  <!-- Company Typography -->
+  <text x="256" y="372" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="38" letter-spacing="1.5" fill="#0F2544">MUSLIM CONSTRUCTION</text>
+
+  <!-- Gold Divider Bars + WINDER Subtitle -->
+  <rect x="76" y="400" width="96" height="5" rx="2.5" fill="url(#goldGrad)"/>
+  <text x="256" y="414" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="6" fill="#C4810A">WINDER</text>
+  <rect x="340" y="400" width="96" height="5" rx="2.5" fill="url(#goldGrad)"/>
+
+  <!-- Location & Phone Tagline -->
+  <text x="256" y="458" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="700" font-size="17" letter-spacing="1.8" fill="#475569">BALOCHISTAN • 03412697993</text>
+</svg>

@@ -3,9 +3,6 @@
 /.pnp
 .pnp.js
 
-# testing
-/coverage
-
 # next.js
 /.next/
 /out/
@@ -17,21 +14,27 @@
 .DS_Store
 *.pem
 
-# debug & archives
+# debug
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
-firebase-debug.log*
-*.log
-*.zip
 
 # local env files
 .env*.local
 .env
+
+# local sqlite dev database
+/data/
+
+# demo video production studio & rendered videos
+/demo-studio/
+/Muslim-Construction-Software-Demo/
+*.zip
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
+next-env.d.ts
+
 .vercel

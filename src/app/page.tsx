@@ -1,128 +1,123 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { AuthProvider, useAuth } from '../lib/auth';
-import Layout from '../components/Layout';
-import Home from '../components/Home';
-import Settings from '../components/Settings';
-import Dashboard from '../components/Dashboard';
-import InventoryMaster from '../components/InventoryMaster';
-import Customers from '../components/Customers';
-import Vendors from '../components/Vendors';
-import Vehicles from '../components/Vehicles';
-import TripEntry from '../components/TripEntry';
-import POSCounter from '../components/POSCounter';
-import DirectPurchases from '../components/DirectPurchases';
-import DieselManagement from '../components/DieselManagement';
-import VehicleMaintenance from '../components/VehicleMaintenance';
-import Vouchers from '../components/Vouchers';
-import StaffManagement from '../components/StaffManagement';
-import Banks from '../components/Banks';
-import Reports from '../components/Reports';
-import { migrateItemIds } from '../db/firestore';
+import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import LoginScreen from '@/components/LoginScreen';
+import ErpShell from '@/components/ErpShell';
+import { COMPANY_INFO } from '@/lib/constants';
+import type { SessionUser } from '@/lib/auth';
+import { setPreferLocalErpEngine } from '@/lib/offline-sqlite';
 
-function ERPAppContent() {
-  const { isAuthenticated, isLoading } = useAuth();
-  const [viewMode, setViewMode] = useState<'home' | 'portal'>('home');
-  const [activeTab, setActiveTab] = useState('dashboard');
-  
-  // Cross-navigation hooks
-  const [preselectedCustomerId, setPreselectedCustomerId] = useState('');
-  const [preselectedVendorId, setPreselectedVendorId] = useState('');
+class ErpErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected display error' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-navy-900 text-white flex flex-col items-center justify-center p-6 text-center gap-3">
+          <h1 className="text-lg font-extrabold">{COMPANY_INFO.name}</h1>
+          <p className="text-xs text-navy-200 max-w-sm">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-gold-400 text-navy-950 font-bold text-xs rounded-xl"
+          >
+            Reload App
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function HomePage() {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [settings, setSettings] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  const checkSession = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.dbMode === 'ephemeral-vercel') {
+        setPreferLocalErpEngine(true);
+      }
+      setUser(data.user || null);
+      setSettings(data.settings || null);
+      if (data.user) {
+        localStorage.setItem('mcw_offline_user', JSON.stringify(data.user));
+      }
+      if (data.settings) {
+        localStorage.setItem('mcw_offline_settings', JSON.stringify(data.settings));
+      }
+    } catch {
+      // Offline startup: restore cached user & settings so PWA opens cleanly with zero internet
+      try {
+        const cachedUser = localStorage.getItem('mcw_offline_user');
+        const cachedSettings = localStorage.getItem('mcw_offline_settings');
+        if (cachedUser) {
+          const parsed = JSON.parse(cachedUser);
+          if (!parsed.expiresAt || Date.now() <= Date.parse(parsed.expiresAt)) {
+            setUser(parsed);
+          } else {
+            localStorage.removeItem('mcw_offline_user');
+          }
+        }
+        if (cachedSettings) setSettings(JSON.parse(cachedSettings));
+      } catch {
+        setUser(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    migrateItemIds();
+    checkSession();
   }, []);
 
-  // When auth state finishes loading, if user is logged in, default viewMode to portal
-  useEffect(() => {
-    if (!isLoading) {
-      if (isAuthenticated) {
-        setViewMode('portal');
-      } else {
-        setViewMode('home');
-      }
-    }
-  }, [isAuthenticated, isLoading]);
-
-  if (isLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white p-4">
-        <div className="w-14 h-14 bg-white rounded-2xl p-1.5 shadow-2xl mb-4 flex items-center justify-center animate-pulse">
-          <img src="/logo.jpeg" alt="Logo" className="w-full h-full object-contain rounded" />
-        </div>
-        <div className="flex items-center space-x-2 text-indigo-400 font-semibold text-sm">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Starting ERP &amp; Syncing Secure Session...</span>
-        </div>
+      <div className="min-h-screen bg-navy-900 flex flex-col items-center justify-center text-white gap-3">
+        <Loader2 className="w-8 h-8 animate-spin text-gold-400" />
+        <p className="text-xs font-bold tracking-widest uppercase text-gold-300">
+          Loading {COMPANY_INFO.name} ERP...
+        </p>
       </div>
     );
   }
 
-  // If user is on the public landing page, or is unauthenticated and tries to access portal
-  if (viewMode === 'home' || !isAuthenticated) {
+  if (!user) {
     return (
-      <Home 
-        onEnterApp={() => {
-          if (isAuthenticated) {
-            setViewMode('portal');
-          }
-        }} 
-      />
+      <ErpErrorBoundary>
+        <LoginScreen
+          logoUrl={settings?.logo_data_url || COMPANY_INFO.defaultLogoPath}
+          companyName={settings?.company_name || COMPANY_INFO.name}
+          companyPhone={settings?.phone || COMPANY_INFO.phone}
+          companyLocation={settings?.location || COMPANY_INFO.location}
+          onLoginSuccess={(u) => setUser(u)}
+        />
+      </ErpErrorBoundary>
     );
   }
 
   return (
-    <Layout 
-      activeTab={activeTab} 
-      setActiveTab={setActiveTab} 
-      onGoToHome={() => setViewMode('home')}
-    >
-      {activeTab === 'dashboard' && <Dashboard onNavigate={setActiveTab} />}
-      {activeTab === 'items' && <InventoryMaster />}
-      {activeTab === 'customers' && (
-        <Customers 
-          onNavigateToPOS={(cid) => {
-            setPreselectedCustomerId(cid);
-            setActiveTab('pos_sale');
-          }} 
-        />
-      )}
-      {activeTab === 'vendors' && (
-        <Vendors 
-          onNavigateToPurchase={(vid) => {
-            setPreselectedVendorId(vid);
-            setActiveTab('direct_purchases');
-          }} 
-        />
-      )}
-      {activeTab === 'vehicles' && <Vehicles />}
-      {activeTab === 'trip_entry' && <TripEntry />}
-      {activeTab === 'diesel' && <DieselManagement />}
-      {activeTab === 'vehicle_maintenance' && <VehicleMaintenance />}
-      {activeTab === 'pos_sale' && (
-        <POSCounter 
-          preselectedCustomerId={preselectedCustomerId} 
-          onClearPreselectedCustomer={() => setPreselectedCustomerId('')} 
-        />
-      )}
-      {activeTab === 'direct_purchases' && <DirectPurchases />}
-      {activeTab === 'vouchers' && <Vouchers />}
-      {activeTab === 'staff' && <StaffManagement />}
-      {activeTab === 'banks' && <Banks />}
-      {activeTab === 'reports' && <Reports />}
-      {activeTab === 'settings' && (
-        <Settings onLogoutSuccess={() => setViewMode('home')} />
-      )}
-    </Layout>
-  );
-}
-
-export default function RootPage() {
-  return (
-    <AuthProvider>
-      <ERPAppContent />
-    </AuthProvider>
+    <ErpErrorBoundary>
+      <ErpShell
+        user={user}
+        initialSettings={settings}
+        onLogout={() => setUser(null)}
+      />
+    </ErpErrorBoundary>
   );
 }
